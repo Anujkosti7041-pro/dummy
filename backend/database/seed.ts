@@ -1,8 +1,5 @@
 import bcrypt from 'bcryptjs';
-
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+import { prisma } from '../src/config/database';
 
 async function main() {
   console.log('Starting database seeding...');
@@ -44,12 +41,12 @@ async function main() {
     update: {},
     create: {
       email: 'admin@lomashwood.com',
-      passwordHash: hashedPassword,
+      password: hashedPassword,
       firstName: 'Admin',
       lastName: 'User',
       phone: '+44 20 7123 4567',
       isActive: true,
-      isEmailVerified: true,
+      emailVerified: true,
       roleId: adminRole.id,
     },
   });
@@ -59,12 +56,12 @@ async function main() {
     update: {},
     create: {
       email: 'john.doe@example.com',
-      passwordHash: hashedPassword,
+      password: hashedPassword,
       firstName: 'John',
       lastName: 'Doe',
       phone: '+44 20 7123 4568',
       isActive: true,
-      isEmailVerified: true,
+      emailVerified: true,
       roleId: customerRole.id,
     },
   });
@@ -74,12 +71,12 @@ async function main() {
     update: {},
     create: {
       email: 'jane.smith@example.com',
-      passwordHash: hashedPassword,
+      password: hashedPassword,
       firstName: 'Jane',
       lastName: 'Smith',
       phone: '+44 20 7123 4569',
       isActive: true,
-      isEmailVerified: true,
+      emailVerified: true,
       roleId: customerRole.id,
     },
   });
@@ -110,7 +107,7 @@ async function main() {
     },
   });
 
-  const oakColor = await prisma.color.upsert({
+  const oakColor = await prisma.colour.upsert({
     where: { name: 'Oak' },
     update: {},
     create: {
@@ -121,7 +118,7 @@ async function main() {
     },
   });
 
-  const walnutColor = await prisma.color.upsert({
+  const walnutColor = await prisma.colour.upsert({
     where: { name: 'Walnut' },
     update: {},
     create: {
@@ -132,7 +129,7 @@ async function main() {
     },
   });
 
-  await prisma.color.upsert({
+  await prisma.colour.upsert({
     where: { name: 'White' },
     update: {},
     create: {
@@ -261,7 +258,7 @@ async function main() {
         price: 1999.99,
         compareAtPrice: 2499.99,
         cost: 1200.00,
-        colorId: oakColor.id,
+        colourId: oakColor.id,
         sizeId: smallSize.id,
         inventory: 10,
         weight: 120.0,
@@ -274,7 +271,7 @@ async function main() {
         price: 2499.99,
         compareAtPrice: 2999.99,
         cost: 1500.00,
-        colorId: oakColor.id,
+        colourId: oakColor.id,
         sizeId: mediumSize.id,
         inventory: 15,
         weight: 150.5,
@@ -287,7 +284,7 @@ async function main() {
         price: 2699.99,
         compareAtPrice: 3199.99,
         cost: 1600.00,
-        colorId: walnutColor.id,
+        colourId: walnutColor.id,
         sizeId: mediumSize.id,
         inventory: 8,
         weight: 155.0,
@@ -300,7 +297,7 @@ async function main() {
         price: 1899.99,
         compareAtPrice: 2299.99,
         cost: 1200.00,
-        colorId: walnutColor.id,
+        colourId: walnutColor.id,
         sizeId: largeSize.id,
         inventory: 12,
         weight: 120.0,

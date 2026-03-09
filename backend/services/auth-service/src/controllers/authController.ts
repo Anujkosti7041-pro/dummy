@@ -5,8 +5,7 @@ import { userRegistrationSchema, userLoginSchema } from '@/utils/validation';
 import { asyncHandler, createError } from '@/middleware/errorHandler';
 import { logger } from '@/utils/logger';
 import { UserRegistrationData, UserLoginData, AuthResponse } from '@/types/auth';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/config/database';
 
 class AuthController {
   register = asyncHandler(async (req: Request, res: Response) => {

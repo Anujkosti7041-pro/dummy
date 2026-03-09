@@ -1,10 +1,9 @@
 import { Router } from 'express';
 import { authenticate, authorize } from '@/middleware/auth';
 import { asyncHandler, createError } from '@/middleware/errorHandler';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/config/database';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all users (admin only)
 router.get('/', 

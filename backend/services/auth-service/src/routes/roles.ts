@@ -1,17 +1,16 @@
-import { Router } from 'express';
-import { authenticate, authorize } from '@/middleware/auth';
+import { Router, Response, NextFunction } from 'express';
+import { authenticate, authorize, AuthenticatedRequest } from '@/middleware/auth';
 import { asyncHandler, createError } from '@/middleware/errorHandler';
 import { roleCreationSchema, permissionCreationSchema } from '@/utils/validation';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/config/database';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all roles
 router.get('/', 
   authenticate, 
   authorize(['roles_read', 'admin']), 
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response<any>, next: NextFunction) => {
     const roles = await prisma.role.findMany({
       include: {
         rolePermissions: {
@@ -46,7 +45,7 @@ router.get('/',
 router.post('/', 
   authenticate, 
   authorize(['roles_write', 'admin']), 
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response<any>, next: NextFunction) => {
     const { error, value } = roleCreationSchema.validate(req.body);
     
     if (error) {
@@ -102,7 +101,7 @@ router.post('/',
 router.put('/:id', 
   authenticate, 
   authorize(['roles_write', 'admin']), 
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response<any>, next: NextFunction) => {
     const { id } = req.params;
     const { displayName, description, permissions } = req.body;
 
@@ -151,7 +150,7 @@ router.put('/:id',
 router.delete('/:id', 
   authenticate, 
   authorize(['roles_delete', 'admin']), 
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response<any>, next: NextFunction) => {
     const { id } = req.params;
 
     // Check if role is assigned to any users
@@ -178,7 +177,7 @@ router.delete('/:id',
 router.get('/permissions/all', 
   authenticate, 
   authorize(['roles_read', 'admin']), 
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response<any>, next: NextFunction) => {
     const permissions = await prisma.permission.findMany({
       orderBy: [{ resource: 'asc' }, { action: 'asc' }]
     });
@@ -194,7 +193,7 @@ router.get('/permissions/all',
 router.post('/permissions', 
   authenticate, 
   authorize(['roles_write', 'admin']), 
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response<any>, next: NextFunction) => {
     const { error, value } = permissionCreationSchema.validate(req.body);
     
     if (error) {

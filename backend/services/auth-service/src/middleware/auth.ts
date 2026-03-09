@@ -3,7 +3,15 @@ import { SecurityUtils } from '@/utils/security';
 import { PrismaClient } from '@prisma/client';
 import { createError } from './errorHandler';
 
-const prisma = new PrismaClient();
+const databaseUrl = process.env.DATABASE_URL || "postgres://cd5f5b67fa0e94337c209109319754f47937df0a9bf4d378bd6894bbe9329e70:sk_FlIyNYA_kzbTmmxAf7SQp@db.prisma.io:5432/postgres?sslmode=require";
+
+const prisma = new PrismaClient({
+  datasources: {
+    db: {
+      url: databaseUrl,
+    },
+  },
+});
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -16,7 +24,7 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export const authenticate = async (
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ) => {
@@ -60,7 +68,7 @@ export const authenticate = async (
       ur.role.rolePermissions.map((rp: any) => rp.permission.name)
     );
 
-    req.user = {
+    (req as AuthenticatedRequest).user = {
       id: user.id,
       email: user.email,
       username: user.username,
@@ -75,12 +83,14 @@ export const authenticate = async (
 };
 
 export const authorize = (requiredPermissions: string[]) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    if (!req.user) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    
+    if (!authenticatedReq.user) {
       return next(createError('Authentication required', 401));
     }
 
-    const userPermissions = req.user.permissions;
+    const userPermissions = authenticatedReq.user.permissions;
     const hasPermission = requiredPermissions.every(permission => 
       userPermissions.includes(permission)
     );
@@ -94,12 +104,14 @@ export const authorize = (requiredPermissions: string[]) => {
 };
 
 export const requireRole = (requiredRoles: string[]) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    if (!req.user) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    
+    if (!authenticatedReq.user) {
       return next(createError('Authentication required', 401));
     }
 
-    const userRoles = req.user.roles;
+    const userRoles = authenticatedReq.user.roles;
     const hasRole = requiredRoles.some(role => userRoles.includes(role));
 
     if (!hasRole) {

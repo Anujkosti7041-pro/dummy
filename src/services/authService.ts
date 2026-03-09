@@ -24,6 +24,9 @@ export const authService = {
 
   logout: () => apiClient.auth.logout(),
 
+  register: (payload: { email: string; password: string; fullName: string }) =>
+    axios.post("/auth/register", payload).then((r) => r.data),
+
   refreshToken: (refreshToken: string) =>
     axios.post("/auth/refresh", { refreshToken }).then((r) => r.data),
 

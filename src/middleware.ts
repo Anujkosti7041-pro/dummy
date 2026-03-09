@@ -5,6 +5,7 @@ import type { NextRequest } from "next/server";
 
 const PUBLIC_PATHS = [
   "/login",
+  "/register",
   "/forgot-password",
   "/reset-password",
   "/", 
@@ -12,6 +13,7 @@ const PUBLIC_PATHS = [
 
 const API_PUBLIC_PATHS = [
   "/api/auth/login",
+  "/api/auth/register",
 ];
 
 const STATIC_EXTENSIONS = /\.(ico|svg|png|jpg|jpeg|webp|gif|woff|woff2|ttf|otf|css|js|map)$/;
